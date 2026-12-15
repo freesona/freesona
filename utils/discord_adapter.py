@@ -8,7 +8,7 @@ import logging
 
 import discord
 
-from utils.generation import ConversationResponse, MessageSegment
+from utils.generation import ConversationResponse
 
 logger = logging.getLogger("FreesonaBot")
 
@@ -27,16 +27,16 @@ async def send_response(
         reply_to: Optional message to reply to.
     """
 
-    if not response.segments:
-        return
-
     segments = [s for s in response.segments if s.text.strip()]
-
-    if not segments:
-        # Ensure we always have at least one segment to send
-
-        segments = [MessageSegment(text=".", delay=0, typing=False)]
-
+    first_sent_message: discord.Message | None = (
+        reply_to if not segments and response.reactions else None
+    )
+    if (
+        not segments
+        and not response.reactions
+        and not response.suggested_gif
+    ):
+        return
     for i, segment in enumerate(segments):
         if segment.typing and segment.delay > 0:
             async with channel.typing():
@@ -44,12 +44,14 @@ async def send_response(
 
         try:
             if i == 0 and reply_to is not None:
-                await _send_first_segment_with_reply(
+                first_sent_message = await _send_first_segment_with_reply(
                     channel, segment.text, reply_to
                 )
 
             else:
-                await channel.send(segment.text)
+                sent_message = await channel.send(segment.text)
+                if first_sent_message is None:
+                    first_sent_message = sent_message
 
         except discord.Forbidden:
             # Stop sending when Forbidden error occurs (e.g., lack of
@@ -57,18 +59,43 @@ async def send_response(
 
             return
 
+    reaction_target = reply_to or first_sent_message
+    if reaction_target is not None:
+        for reaction in response.reactions[:2]:
+            try:
+                await reaction_target.add_reaction(reaction)
+            except (discord.DiscordException, ValueError) as exc:
+                logger.warning(
+                    "Could not add response reaction %r: %s", reaction, exc
+                )
+
+    if response.suggested_gif:
+        from utils.gif_provider import search_gif
+        from utils.config import load_config
+
+        if load_config().get("gif_responses_enabled", True):
+            guild = getattr(channel, "guild", None)
+            gif = await search_gif(
+                response.suggested_gif,
+                guild_id=getattr(guild, "id", None),
+            )
+            if gif:
+                source = f"\n{gif.source_url}" if gif.source_url else ""
+                try:
+                    await channel.send(f"{gif.gif_url}{source}")
+                except discord.Forbidden:
+                    return
+
 
 async def _send_first_segment_with_reply(
     channel: discord.abc.Messageable,
     text: str,
     reply_to: discord.Message,
-) -> None:
-    """Send the first segment, trying reply first then
-
-    falling back to regular send."""
+) -> discord.Message:
+    """Send the first segment as a reply and return the created message."""
 
     try:
-        await reply_to.reply(text)
+        return await reply_to.reply(text)
 
     except discord.NotFound:
         # Message was deleted or is inaccessible; fall back to regular send
@@ -77,7 +104,7 @@ async def _send_first_segment_with_reply(
             "Reply target message not found, falling back to channel.send"
         )
 
-        await channel.send(text)
+        return await channel.send(text)
 
 
 async def extract_attachments(

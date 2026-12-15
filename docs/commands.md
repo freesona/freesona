@@ -238,6 +238,12 @@ Normal chat stores history by channel. Autonomy combines recent channel
 history for the same user.
 `/clearmemory` clears all conversation history for the server.
 
+Freesona can add emoji reactions or GIFs to generated replies. It also responds
+to user reactions on its own messages. It saves GIFs shared in each server and
+reuses matching GIFs in later replies. GIF search falls back to gifs.so; set
+`GIFS_SO_API_KEY` in `.env` to use an API key. Set `gif_responses_enabled` with
+`/config set gif_responses_enabled false` to stop GIFs, or `true` to enable them.
+
 ## Moderation
 
 | Command                                         | Action                                                      | Permissions      |

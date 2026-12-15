@@ -54,6 +54,16 @@ load_dotenv()
 
 logger = logging.getLogger("FreesonaBot")
 
+RESPONSE_ACTION_INSTRUCTIONS = (
+    "When a single emoji reaction would add a natural tone to your reply, "
+    "append one standalone control line in this exact format: "
+    "[[reaction: 😀]]. If a GIF would add a natural visual reaction, "
+    "you may "
+    "also append one line like [[gif: slow clap]]. Use only emoji shown in "
+    "the server emoji context or standard Unicode emoji. Omit either line "
+    "when it would feel unnecessary. Never explain or quote control lines."
+)
+
 
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 
@@ -314,6 +324,18 @@ def build_response(text: str) -> ConversationResponse:
     Returns:
         ConversationResponse object containing the split segments.
     """
+    reaction_matches = re.findall(
+        r"\[\[reaction:\s*([^\]]+)\]\]", text, flags=re.IGNORECASE
+    )
+    gif_matches = re.findall(
+        r"\[\[gif:\s*([^\]]+)\]\]", text, flags=re.IGNORECASE
+    )
+    text = re.sub(
+        r"\[\[reaction:\s*[^\]]+\]\]", "", text, flags=re.IGNORECASE
+    ).strip()
+    text = re.sub(
+        r"\[\[gif:\s*[^\]]+\]\]", "", text, flags=re.IGNORECASE
+    ).strip()
     segments_text = split_into_segments(text)
 
     segments = []
@@ -326,7 +348,17 @@ def build_response(text: str) -> ConversationResponse:
 
         segments.append(MessageSegment(text=seg, delay=delay, typing=True))
 
-    return ConversationResponse(segments=segments)
+    reactions = list(
+        dict.fromkeys(
+            item.strip() for item in reaction_matches if item.strip()
+        )
+    )
+    suggested_gif = gif_matches[0].strip()[:120] if gif_matches else None
+    return ConversationResponse(
+        segments=segments,
+        reactions=reactions[:2],
+        suggested_gif=suggested_gif,
+    )
 
 
 def _strip_reasoning_tags(text: str) -> str:
@@ -573,6 +605,11 @@ async def generate(
         embeds = []
 
     text = sanitize_prompt(text)
+    instruction_prefix = "\n\n".join(
+        part
+        for part in (instruction_prefix, RESPONSE_ACTION_INSTRUCTIONS)
+        if part
+    )
     conversation_channel_id = (
         None if share_conversation_across_channels else channel_id
     )
@@ -733,21 +770,26 @@ async def generate(
 
         output_text = _strip_reasoning_tags(output_text or "")
 
+        response = build_response(
+            clean_text(output_text or "Something went wrong.")
+        )
+
         # Add assistant response to conversation history
 
         if (
             guild_id
             and user_id
-            and output_text
+            and response.first_text()
             and (channel_id or share_conversation_across_channels)
         ):
             await add_assistant_message(
-                guild_id, conversation_channel_id, user_id, output_text
+                guild_id,
+                conversation_channel_id,
+                user_id,
+                response.first_text(),
             )
 
-        return build_response(
-            clean_text(output_text or "Something went wrong.")
-        )
+        return response
 
     except Exception as e:
         logger.error(f"Generation error: {e}")

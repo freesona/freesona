@@ -31,6 +31,7 @@ CONFIG_CATEGORIES = {
         "autonomy_cooldown_seconds",
         "autonomy_user_cooldown",
     ],
+    "GIFs": ["gif_responses_enabled"],
     "MVSEP": [
         "mvsep_poll_interval",
         "mvsep_poll_timeout",
@@ -100,6 +101,9 @@ CONFIG_DESCRIPTIONS = {
     "autonomy_user_cooldown": (
         "Cooldown per user for autonomous actions in seconds (default: 60)"
     ),
+    "gif_responses_enabled": (
+        "Allow Freesona to send GIFs in replies (default: true)"
+    ),
     "mvsep_poll_interval": "MVSEP API poll interval in seconds (default: 10)",
     "mvsep_poll_timeout": "MVSEP API poll timeout in seconds (default: 600)",
     "ytdlp_subprocess_timeout": (
@@ -155,6 +159,7 @@ CONFIG_KEY_ORDER = [
     "chroma_persist_directory",
     "autonomy_cooldown_seconds",
     "autonomy_user_cooldown",
+    "gif_responses_enabled",
     "mvsep_poll_interval",
     "mvsep_poll_timeout",
     "ytdlp_subprocess_timeout",

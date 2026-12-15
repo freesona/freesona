@@ -469,6 +469,17 @@ each user in the same server. It does not share history between users or
 servers. Normal conversation-channel history remains channel-scoped.
 `/clearmemory` clears all conversation history for the server.
 
+## Emoji reactions and GIFs
+
+Freesona can add a fitting emoji reaction or GIF to a generated reply. It also
+responds to user reactions on its own messages, using the emoji and server
+context. It saves GIFs shared in each server and can reuse them when the saved
+caption or nearby chat matches a later response. GIF search falls back to
+gifs.so. Set `GIFS_SO_API_KEY` in `.env` to use an API key; the service also
+allows anonymous requests with lower rate limits. Set `gif_responses_enabled`
+to `false` with `/config set` to stop GIFs. GIF collection remains on while
+sending is disabled.
+
 ---
 
 ## Debounced Responses

@@ -26,6 +26,7 @@ DEFAULT_CONFIG = {
     "debounce_seconds": 1.2,
     "autonomy_cooldown_seconds": 120,
     "autonomy_user_cooldown": 60,
+    "gif_responses_enabled": True,
     # MVSEP (music separation)
     "mvsep_poll_interval": 10,
     "mvsep_poll_timeout": 600,

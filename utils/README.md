@@ -15,6 +15,8 @@ from this directory. Cogs do not import other cogs directly.
 | `config_schema.py`            | Config key categories and descriptions for `/config list` and interactive panels.                                                 |
 | `conversation.py`             | ConversationManager — provider-agnostic short-term memory with budgets, TTL, and cleanup.                                         |
 | `generation.py`               | Generates responses, handles attachments, and injects prompts without provider-specific behavior.                                 |
+| `gif_provider.py`              | Searches gifs.so for reaction GIFs used in generated Discord responses.                                                             |
+| `gif_memory.py`                | Stores and retrieves GIFs shared by members of each server.                                                                         |
 | `guild_world.py`              | Guild World Context — environmental grounding (server name, channel, topic) as request-scoped context.                            |
 | `ingest_pdf.py`               | PDF text extraction for knowledge base ingestion.                                                                                 |
 | `intent.py`                   | Scores autonomy signals, maps scores to thresholds, and defines `IntentResult`.                                                   |
