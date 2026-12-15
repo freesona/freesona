@@ -37,6 +37,7 @@ class InteractionRequest:
     message_id: int | None = None
     apply_persona: bool = True
     instruction_prefix: str = ""
+    enable_response_actions: bool = False
     username: str = ""
     attachments: list[tuple[bytes, str]] | None = None
     persona_id: str = ""

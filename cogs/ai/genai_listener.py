@@ -166,6 +166,7 @@ def _build_interaction_request(
             share_conversation_across_channels
         ),
         message_id=message_id,
+        enable_response_actions=True,
         username=username,
         attachments=attachments,
         persona_id=persona_id,
@@ -658,6 +659,7 @@ class GenAIListenerCog(commands.Cog):
             user_id=payload.user_id,
             username=member.display_name,
             persona_id=CURRENT_PERSONA_ID,
+            enable_response_actions=True,
             instruction_prefix=(
                 f"A server member reacted to your recent message. Interpret "
                 f"their emoji in this server, then respond briefly and "

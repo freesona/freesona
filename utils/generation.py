@@ -576,6 +576,7 @@ async def generate(
     message_id: int | None = None,
     apply_persona: bool = True,
     instruction_prefix: str = "",
+    enable_response_actions: bool = False,
     username: str = "",
     attachments: list[tuple[bytes, str]] | None = None,
     persona_id: str = "",
@@ -605,11 +606,12 @@ async def generate(
         embeds = []
 
     text = sanitize_prompt(text)
-    instruction_prefix = "\n\n".join(
-        part
-        for part in (instruction_prefix, RESPONSE_ACTION_INSTRUCTIONS)
-        if part
-    )
+    if enable_response_actions:
+        instruction_prefix = "\n\n".join(
+            part
+            for part in (instruction_prefix, RESPONSE_ACTION_INSTRUCTIONS)
+            if part
+        )
     conversation_channel_id = (
         None if share_conversation_across_channels else channel_id
     )
@@ -836,6 +838,7 @@ async def safe_generate(*args, **kwargs) -> ConversationResponse:
                 message_id=request.message_id,
                 apply_persona=request.apply_persona,
                 instruction_prefix=request.instruction_prefix,
+                enable_response_actions=request.enable_response_actions,
                 username=request.username,
                 attachments=request.attachments,
                 persona_id=request.persona_id,
