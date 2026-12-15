@@ -457,6 +457,13 @@ When enabled, the bot can join an active conversation unprompted. It uses a conf
 
 Frequency thresholds: `low` = 0.70, `default` = 0.50, `high` = 0.35. A 120-second per-channel cooldown prevents it from dominating a conversation. A separate 60-second per-user cooldown prevents repeated autonomous responses to the same user.
 
+Before an unsolicited response, autonomy checks up to 20 recent channel messages
+from the previous ten minutes. It stays quiet when there is no recent human chat to
+join. When it does speak, it posts a brief channel message informed by that
+context and varies its conversational approach (for example, curious, wry, or
+playfully confused) so it does not always sound like a direct answer to the
+latest message.
+
 Autonomy uses recent message exchanges handled by Freesona across channels for
 each user in the same server. It does not share history between users or
 servers. Normal conversation-channel history remains channel-scoped.

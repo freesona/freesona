@@ -384,15 +384,41 @@ class ChromaKnowledgeBaseTests(unittest.TestCase):
 
     def test_identify_speakers(self):
         """Test the identify_speakers utility function."""
-        text = "Chisato: Hello there!\nTakina: Hi.\nNarrator: The sun shone."
+        text = (
+            "Chisato: Hello there!\n"
+            "Takina: Hi.\n"
+            "Narrator: The sun shone.\n"
+            "The wind picked up."
+        )
         speakers = chroma.identify_speakers(text)
-        self.assertEqual(len(speakers), 3)
+        self.assertEqual(len(speakers), 4)
         self.assertEqual(speakers[0]["speaker"], "Chisato")
         self.assertEqual(speakers[0]["dialogue"], "Hello there!")
         self.assertEqual(speakers[1]["speaker"], "Takina")
         self.assertEqual(speakers[1]["dialogue"], "Hi.")
         self.assertEqual(speakers[2]["speaker"], "Narrator")
         self.assertEqual(speakers[2]["dialogue"], "The sun shone.")
+        self.assertNotIn("speaker", speakers[3])
+        self.assertEqual(speakers[3]["dialogue"], "The wind picked up.")
+
+    def test_ingest_source_does_not_assign_unknown_lines_to_narrator(self):
+        """Unrecognized dialogue must not receive a false speaker label."""
+        results = chroma.ingest_source(
+            '## Chapter 1\n\n"Let\'s go to karaoke."',
+            {
+                "persona": "test_persona",
+                "source": "Test Source",
+                "source_type": "novel",
+                "entry_type": "narration",
+                "topics": ["testing"],
+            },
+        )
+
+        self.assertEqual(len(results), 1)
+        self.assertNotIn("Narrator:", results[0]["document"])
+        self.assertNotIn("speaker", results[0]["metadata"])
+        self.assertEqual(results[0]["metadata"]["entry_type"], "narration")
+        self.assertEqual(results[0]["metadata"]["chapter"], "Chapter 1")
 
     def test_chunk_semantic_units_dialogue(self):
         """Test chunking with speaker data."""

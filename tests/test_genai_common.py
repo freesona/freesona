@@ -81,20 +81,22 @@ class TestReplyTarget(unittest.TestCase):
         referenced.author = referenced_author
         message = MagicMock(spec=discord.Message)
         message.mentions = [bot_user]
+        message.content = "Hey"
         message.reference = MagicMock()
         message.reference.resolved = referenced
         self.assertIs(get_reply_target(message, bot_user), message)
 
-    def test_reply_to_another_user_targets_the_referenced_message(self):
+    def test_reply_to_another_user_targets_the_current_message(self):
         bot_user = MagicMock(spec=discord.ClientUser)
         referenced = MagicMock(spec=discord.Message)
         referenced.author = MagicMock()
         referenced.author.id = 7
         message = MagicMock(spec=discord.Message)
         message.mentions = []
+        message.content = "How much does this cost?"
         message.reference = MagicMock()
         message.reference.resolved = referenced
-        self.assertIs(get_reply_target(message, bot_user), referenced)
+        self.assertIs(get_reply_target(message, bot_user), message)
 
     def test_reply_to_bot_targets_current_message(self):
         bot_user = MagicMock(spec=discord.ClientUser)
@@ -102,6 +104,7 @@ class TestReplyTarget(unittest.TestCase):
         referenced.author = bot_user
         message = MagicMock(spec=discord.Message)
         message.mentions = []
+        message.content = "Thanks"
         message.reference = MagicMock()
         message.reference.resolved = referenced
         self.assertIs(get_reply_target(message, bot_user), message)

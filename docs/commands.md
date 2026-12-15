@@ -39,6 +39,11 @@ also use the EPUB title and author metadata when those values exist.
 EPUB extraction requires readable text in the book. It does not perform OCR on
 scanned page images.
 
+Freesona assigns a speaker only when a line has a recognized `Name: text`
+prefix. It does not infer a speaker from a quote or its context. Other lines
+remain unattributed and use the selected entry type, which defaults to
+`narration`.
+
 **Required:**
 | Field | Description | Example |
 
@@ -222,9 +227,13 @@ Module and model names include slash-command autocomplete suggestions.
 
 Autonomous mode uses a confidence-scored intent evaluator (not random chance). Thresholds: `low` = 0.70, `default` = 0.50, `high` = 0.35. A 120-second per-channel cooldown and 60-second per-user cooldown prevent the bot from dominating a conversation.
 
-Autonomy uses recent message exchanges handled by Freesona across channels for
-each user in the same server. It does not share history between users or
-servers.
+Before an unsolicited response, autonomy checks up to 20 recent channel
+messages from the previous ten minutes and stays quiet when there is no human
+chat to join.
+Responses are brief channel messages with varied, context-aware conversational
+approaches. Autonomy uses recent message exchanges handled by Freesona across
+channels for each user in the same server. It does not share history between
+users or servers.
 Normal chat stores history by channel. Autonomy combines recent channel
 history for the same user.
 `/clearmemory` clears all conversation history for the server.

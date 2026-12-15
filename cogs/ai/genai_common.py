@@ -6,6 +6,7 @@ import os
 
 import discord
 from dotenv import load_dotenv
+from utils.intent import FREQUENCY_THRESHOLD, INTENT_IGNORE, evaluate_intent
 
 load_dotenv()
 BOT_NAME = os.getenv("BOT_NAME", "Bot")
@@ -40,30 +41,24 @@ def get_reply_target(
     message: discord.Message, bot_user: discord.ClientUser | None
 ) -> discord.Message:
     """
-    Determine which message to reply to.
-    If the message mentions the bot AND is a reply to another user's
-    message (not the bot), return the referenced message (the original)
-    so the bot replies to that instead of the reply.
+    Choose the reply target using the autonomy intent score.
+
+    Messages meeting the default autonomy threshold target themselves;
+    low-confidence or ignored messages target the referenced message.
     """
-    if bot_user is None:
+    reference = message.reference
+    referenced_message = getattr(reference, "resolved", None)
+    if not isinstance(referenced_message, discord.Message):
         return message
-    # Check if bot is mentioned in this message
-    is_mention = bot_user in message.mentions
-    # Check if this message is a reply to another message
+
+    intent = evaluate_intent(message, bot_user)
     if (
-        is_mention
-        or not message.reference
-        or not isinstance(message.reference.resolved, discord.Message)
+        intent.intent == INTENT_IGNORE
+        or intent.confidence < FREQUENCY_THRESHOLD["default"]
     ):
-        return message
-    ref = message.reference.resolved
-    # If the referenced message author is the bot, reply to the current
-    # message (normal flow)
-    if ref.author == bot_user:
-        return message
-    # Otherwise, the user replied to someone else and mentioned the bot
-    # Reply to the original message instead
-    return ref
+        return referenced_message
+
+    return message
 
 
 def clean_sources_block(sources_text: str, max_length: int = 1024) -> str:

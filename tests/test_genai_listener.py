@@ -438,6 +438,12 @@ class TestListenerBehavior(unittest.IsolatedAsyncioTestCase):
                 return_value=IntentResult(INTENT_GENERAL_CHAT, 0.5, True),
             ),
             patch.object(
+                genai_listener.GenAIListenerCog,
+                "_recent_autonomy_context",
+                new_callable=AsyncMock,
+                return_value=["user-8: we're still talking about the plan"],
+            ),
+            patch.object(
                 genai_listener,
                 "extract_attachments",
                 new_callable=AsyncMock,
@@ -491,7 +497,11 @@ class TestListenerBehavior(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             set(generate.await_args.kwargs), {"guild_world_accessor"}
         )
-        send.assert_awaited_once_with(response, message.channel, reply_to=None)
+        send.assert_awaited_once_with(response, message.channel)
+        self.assertIn(
+            "we're still talking about the plan",
+            request.instruction_prefix,
+        )
         self.assertIn(message.channel.id, cooldowns)
         self.assertIn(message.author.id, user_cooldowns)
 
@@ -530,6 +540,12 @@ class TestListenerBehavior(unittest.IsolatedAsyncioTestCase):
                 "evaluate_intent",
                 return_value=IntentResult(INTENT_GENERAL_CHAT, 0.5, True),
             ) as intent,
+            patch.object(
+                genai_listener.GenAIListenerCog,
+                "_recent_autonomy_context",
+                new_callable=AsyncMock,
+                return_value=["user-8: the conversation is active"],
+            ),
             patch.object(
                 genai_listener,
                 "extract_attachments",

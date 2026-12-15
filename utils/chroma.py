@@ -637,24 +637,9 @@ def clean_source_text(text: str | None) -> str:
 def identify_speakers(
     text: str, speaker_patterns: list[str] | None = None
 ) -> list[dict[str, str]]:
-    """
+    """Identify speakers only when a line has a recognized name prefix.
 
-    Identifies speaker attributions in dialogue text.
-
-
-
-    Args:
-
-        text: The dialogue text to analyze.
-
-        speaker_patterns: Optional list of speaker name patterns to recognize.
-
-
-
-    Returns:
-
-        List of dicts with 'speaker' and 'dialogue' keys.
-
+    Lines without a recognized prefix retain their text without a speaker.
     """
 
     if speaker_patterns is None:
@@ -691,9 +676,7 @@ def identify_speakers(
                 break
 
         if not matched:
-            # No speaker identified, treat as narration
-
-            results.append({"speaker": "Narrator", "dialogue": line})
+            results.append({"dialogue": line})
 
     return results
 
@@ -843,14 +826,14 @@ def chunk_semantic_units(
         # noinspection GrazieInspection
 
         for entry in speaker_data:
-            speaker = entry["speaker"]
+            speaker = entry.get("speaker")
 
             dialogue = entry["dialogue"]
 
             # Markdown headings (emitted by the EPUB extractor) open a
             # new chapter so subsequent chunks carry chapter metadata.
 
-            if speaker == "Narrator" and dialogue.startswith("#"):
+            if speaker in (None, "Narrator") and dialogue.startswith("#"):
                 heading_text = dialogue.lstrip("#").strip()
 
                 if heading_text:
@@ -866,11 +849,7 @@ def chunk_semantic_units(
 
             # If speaker changes and we have content, finalize current chunk
 
-            if (
-                current_speaker is not None
-                and speaker != current_speaker
-                and current_chunk
-            ):
+            if current_chunk and speaker != current_speaker:
                 emit_chunk(current_speaker)
 
             current_speaker = speaker
@@ -878,12 +857,9 @@ def chunk_semantic_units(
             # Split oversized entries (e.g., flattened narration lines)
             # so a single entry cannot exceed the chunk budget.
 
-            if len(dialogue) > max_chunk_size:
-                # Reserve room for the "Speaker: " prefix and newline in
-                # each emitted line so chunks never exceed the budget.
-
-                line_overhead = len(speaker) + 3
-
+            line_prefix = f"{speaker}: " if speaker else ""
+            line_overhead = len(line_prefix) + 1
+            if len(dialogue) + line_overhead > max_chunk_size:
                 pieces = _split_long_text(
                     dialogue, max(1, max_chunk_size - line_overhead)
                 )
@@ -892,7 +868,7 @@ def chunk_semantic_units(
                 pieces = [dialogue]
 
             for piece in pieces:
-                line = f"{speaker}: {piece}\n"
+                line = f"{line_prefix}{piece}\n"
 
                 # Check if chunk would get too large before appending
 
