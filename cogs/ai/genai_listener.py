@@ -369,7 +369,8 @@ class GenAIListenerCog(commands.Cog):
             channel_snapshot = message.channel
             username_snapshot = message.author.display_name
             message_snapshot = message
-            guild_id_snapshot = message.guild.id
+            guild_snapshot = message.guild
+            guild_id_snapshot = guild_snapshot.id
             payload = build_payload(message, role, bot_id)
             _debounce_key = (user_id, channel_snapshot.id)
             if _debounce_key in _pending_responses:
@@ -408,7 +409,7 @@ class GenAIListenerCog(commands.Cog):
                             attachments=attachments,
                         )
                         emoji_context = self._server_emoji_context(
-                            message.guild, message.content or ""
+                            guild_snapshot, message.content or ""
                         )
                         if emoji_context:
                             request.instruction_prefix = emoji_context
@@ -621,7 +622,7 @@ class GenAIListenerCog(commands.Cog):
                     "Could not fetch channel for reaction event: %s", exc
                 )
                 return
-        if not hasattr(channel, "fetch_message"):
+        if not isinstance(channel, discord.abc.Messageable):
             return
         try:
             reacted_message = await channel.fetch_message(payload.message_id)

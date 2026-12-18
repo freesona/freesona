@@ -4,6 +4,7 @@ import importlib
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 class ProviderConfigTests(unittest.TestCase):
@@ -40,6 +41,31 @@ class ProviderConfigTests(unittest.TestCase):
     def test_model_name_can_be_overridden(self):
         self.config_module.save_config({"model_name": "custom-model"})
         self.assertEqual(self.config_module.get_model_name(), "custom-model")
+
+    def test_bot_owner_id_can_be_configured(self):
+        with patch.dict(os.environ, {"BOT_OWNER_ID": "123456789"}):
+            self.assertEqual(self.config_module.get_bot_owner_id(), 123456789)
+
+    def test_empty_bot_owner_id_uses_application_owner(self):
+        with patch.dict(os.environ, {"BOT_OWNER_ID": ""}):
+            self.assertIsNone(self.config_module.get_bot_owner_id())
+
+    def test_invalid_bot_owner_id_is_rejected(self):
+        with patch.dict(os.environ, {"BOT_OWNER_ID": "not-an-id"}):
+            with self.assertRaisesRegex(ValueError, "BOT_OWNER_ID"):
+                self.config_module.get_bot_owner_id()
+
+    def test_gemini_4_models_are_available(self):
+        from utils.config_schema import get_model_choices
+
+        self.assertTrue(
+            {
+                "gemini-4-carbon",
+                "gemini-4-neon",
+                "gemini-helium",
+                "gemini-4-hydrogen",
+            }.issubset(get_model_choices("gemini"))
+        )
 
     def test_embed_footer(self):
         footer = self.config_module.embed_footer("Alice", "Hello World")

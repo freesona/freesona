@@ -24,6 +24,7 @@ Set credentials for the selected AI provider. For example, Gemini needs
 | `AI_PROVIDER_MODEL` | Override the configured provider model | `gemini-2.5-flash` |
 | `MODEL_NAME` | Default model name | `gemini-flash-lite-latest` |
 | `MODEL_TEMPERATURE` | Model temperature 0.0-2.0 | `0.7` |
+| `BOT_OWNER_ID` | Optional Discord user ID for owner-only commands; unset uses the application owner | `123456789012345678` |
 | `OPENAI_API_KEY` | OpenAI API key | `sk-...` |
 | `OLLAMA_BASE_URL` | Ollama base URL | `http://localhost:11434/api/chat` |
 | `NVIDIA_API_KEY` or `NIM_API_KEY` | NVIDIA NIM API key | `nvapi-...` |
@@ -36,6 +37,12 @@ Set credentials for the selected AI provider. For example, Gemini needs
 | `OPENROUTER_SITE_NAME` | OpenRouter site name | `Freesona` |
 | `CUSTOM_API_BASE_URL` | OpenAI-compatible chat-completions URL | `http://localhost:8000/v1/chat/completions` |
 | `CUSTOM_API_KEY` | Custom API key (optional) | `...` |
+
+If an owner-only command rejects the application owner, set `BOT_OWNER_ID` to
+that user's Discord ID and restart Freesona.
+
+For Gemini, `/model set` includes `gemini-4-carbon`, `gemini-4-neon`,
+`gemini-helium`, and `gemini-4-hydrogen`.
 
 The OpenAI and Azure provider URLs are set in the provider implementation.
 `OPENAI_BASE_URL` and `AZURE_AI_BASE_URL` are not read as environment

@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 
 from fastapi_server import app
 from utils.character_memory import start_extraction_task, stop_extraction_task
-from utils.config import load_config, save_config
+from utils.config import get_bot_owner_id, load_config, save_config
 from utils.conversation import start_cleanup_task, stop_cleanup_task
 from utils.logging_utils import setup_logging
 from utils.modules import (
@@ -142,7 +142,11 @@ intents.message_content = True
 intents.members = True
 intents.dm_messages = True
 intents.guilds = True
-bot = Freesona(command_prefix=get_prefix, intents=intents)
+bot = Freesona(
+    command_prefix=get_prefix,
+    intents=intents,
+    owner_id=get_bot_owner_id(),
+)
 bot.remove_command("help")
 
 
@@ -235,6 +239,11 @@ async def on_command_error(ctx, error):
         await ctx.send(embed=embed)
     elif isinstance(error, commands.MissingPermissions):
         await ctx.send("You don't have permission to use this command.")
+    elif isinstance(error, commands.NotOwner):
+        await ctx.send(
+            "This command is limited to the bot owner. "
+            "Set BOT_OWNER_ID to your Discord user ID if owner lookup fails."
+        )
     elif isinstance(error, commands.BotMissingPermissions):
         await ctx.send("I don't have permission to do that.")
     elif isinstance(error, commands.CommandOnCooldown):
@@ -264,9 +273,21 @@ async def on_app_command_error(
         await send_app_error(
             interaction, "You don't have permission to use this command."
         )
+    elif isinstance(raw_error, commands.NotOwner):
+        await send_app_error(
+            interaction,
+            "This command is limited to the bot owner. "
+            "Set BOT_OWNER_ID to your Discord user ID if owner lookup fails.",
+        )
     elif isinstance(raw_error, app_commands.BotMissingPermissions):
         await send_app_error(
             interaction, "I don't have permission to do that."
+        )
+    elif isinstance(raw_error, app_commands.CheckFailure):
+        await send_app_error(
+            interaction,
+            "You don't have permission to use this command. "
+            "If you own this bot, set BOT_OWNER_ID to your Discord user ID.",
         )
     elif isinstance(raw_error, app_commands.CommandOnCooldown):
         await send_app_error(

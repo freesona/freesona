@@ -194,7 +194,7 @@ class ConfigKeySelectView(ui.View):
 class ConfigPanelView(ui.View):
     """Main config panel with category navigation and key editing."""
 
-    def __init__(self, bot, mode: str = "edit"):
+    def __init__(self, bot, author_id: int, mode: str = "edit"):
 
         super().__init__(timeout=180)
 
@@ -202,7 +202,7 @@ class ConfigPanelView(ui.View):
 
         self.mode = mode
 
-        self.author_id = bot.owner_id
+        self.author_id = author_id
 
         self.current_category: str | None = None
 
@@ -423,7 +423,7 @@ class ConfigResetConfirmView(ui.View):
 class ConfigSelectView(ui.View):
     """View with a dropdown to select a config key for viewing or resetting."""
 
-    def __init__(self, bot, mode: str = "view"):
+    def __init__(self, bot, author_id: int, mode: str = "view"):
 
         super().__init__(timeout=60)
 
@@ -431,7 +431,7 @@ class ConfigSelectView(ui.View):
 
         self.mode = mode
 
-        self.author_id = bot.owner_id
+        self.author_id = author_id
 
         self.add_item(ConfigKeySelectForMode(mode))
 

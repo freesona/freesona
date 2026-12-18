@@ -16,6 +16,7 @@ CONFIG_CATEGORIES = {
         "prefix",
         "conversation_response_mode",
         "debounce_seconds",
+        "whitelist_bot_ids",
     ],
     "AI Provider": [
         "provider",
@@ -73,6 +74,9 @@ CONFIG_DESCRIPTIONS = {
     "conversation_response_mode": (
         "How bot responds in conversations: all, mention, reply, dm "
         "(default: all)"
+    ),
+    "whitelist_bot_ids": (
+        "Bot IDs Freesona may process (single ID or JSON list; default: [])"
     ),
     "provider": (
         "AI provider to use: gemini, openai, ollama, nim, azure, groq, "
@@ -152,6 +156,7 @@ CONFIG_KEY_ORDER = [
     "prefix",
     "conversation_response_mode",
     "debounce_seconds",
+    "whitelist_bot_ids",
     "provider",
     "provider_model",
     "model_temperature",
@@ -190,6 +195,10 @@ CONFIG_KEY_ORDER = [
 
 MODEL_CHOICES = {
     "gemini": [
+        "gemini-4-carbon",
+        "gemini-4-neon",
+        "gemini-helium",
+        "gemini-4-hydrogen",
         "gemini-2.5-pro",
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite",

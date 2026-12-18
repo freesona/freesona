@@ -565,6 +565,7 @@ Most hardcoded timing and behavior constants have been moved into `config.json` 
 | `debounce_seconds`                | float | 1.2     | Debounce time for message processing in seconds       |
 | `autonomy_cooldown_seconds`       | int   | 120     | Cooldown between autonomous actions in seconds        |
 | `autonomy_user_cooldown`          | int   | 60      | Per-user cooldown for autonomous actions in seconds   |
+| `whitelist_bot_ids`               | list  | `[]`    | Bot IDs whose messages Freesona may process           |
 
 ### Commands
 
@@ -589,6 +590,9 @@ Most hardcoded timing and behavior constants have been moved into `config.json` 
 ```
 
 Values are validated and type-converted based on their default types (int, float, bool, or string). Invalid values are rejected with an error message.
+
+Set `whitelist_bot_ids` to a single bot ID or a JSON array of bot IDs. Use
+`[]` to clear it.
 
 ## Structured Knowledge Base authoring
 

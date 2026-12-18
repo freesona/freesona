@@ -13,6 +13,7 @@ CONFIG_PATH = os.getenv("CONFIG_FILE_PATH", "config.json")
 DEFAULT_CONFIG = {
     "prefix": "~",
     "conversation_response_mode": "all",
+    "whitelist_bot_ids": [],
     "provider": os.getenv("AI_PROVIDER", "gemini"),
     "provider_model": os.getenv("AI_PROVIDER_MODEL", ""),
     "chroma_collection": os.getenv("CHROMA_COLLECTION", "freesona"),
@@ -119,6 +120,20 @@ def get_model_name() -> str:
     model = load_config().get("model_name") or DEFAULT_MODEL_NAME
 
     return str(model).strip() or DEFAULT_MODEL_NAME
+
+
+def get_bot_owner_id() -> int | None:
+    """Return the optional explicit Discord bot owner ID."""
+    owner_id = os.getenv("BOT_OWNER_ID", "").strip()
+    if not owner_id:
+        return None
+    try:
+        parsed_id = int(owner_id)
+    except ValueError as exc:
+        raise ValueError("BOT_OWNER_ID must be a positive integer") from exc
+    if parsed_id <= 0:
+        raise ValueError("BOT_OWNER_ID must be a positive integer")
+    return parsed_id
 
 
 def get_provider_name() -> str:

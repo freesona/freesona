@@ -114,7 +114,9 @@ class ConfigCog(commands.Cog):
     @commands.is_owner()
     async def config_list(self, ctx: commands.Context):
         embed = await ConfigPanelView.create_initial_embed("list")
-        view = ConfigPanelView(self.bot, mode="list")
+        view = ConfigPanelView(
+            self.bot, author_id=ctx.author.id, mode="list"
+        )
         await ctx.send(embed=embed, view=view, ephemeral=bool(ctx.interaction))
 
     # type: ignore[attr-defined]
@@ -129,7 +131,9 @@ class ConfigCog(commands.Cog):
         """Open a button panel to select a config category,
         then a key, then a modal to edit it."""
         embed = await ConfigPanelView.create_initial_embed("edit")
-        view = ConfigPanelView(self.bot, mode="edit")
+        view = ConfigPanelView(
+            self.bot, author_id=ctx.author.id, mode="edit"
+        )
         await ctx.send(embed=embed, view=view, ephemeral=bool(ctx.interaction))
 
     # type: ignore[attr-defined]
@@ -140,7 +144,9 @@ class ConfigCog(commands.Cog):
     @commands.is_owner()
     async def config_view(self, ctx: commands.Context):
         """Open a dropdown to select a config key, then view it in an embed."""
-        view = ConfigSelectView(self.bot, mode="view")
+        view = ConfigSelectView(
+            self.bot, author_id=ctx.author.id, mode="view"
+        )
         await ctx.send(
             "Select a config key to view:",
             view=view,
@@ -157,7 +163,9 @@ class ConfigCog(commands.Cog):
     @commands.is_owner()
     async def config_reset_interactive(self, ctx: commands.Context):
         """Open a dropdown to select a config key, then reset it to default."""
-        view = ConfigSelectView(self.bot, mode="reset")
+        view = ConfigSelectView(
+            self.bot, author_id=ctx.author.id, mode="reset"
+        )
         await ctx.send(
             "Select a config key to reset:",
             view=view,
@@ -196,12 +204,39 @@ class ConfigCog(commands.Cog):
                 converted = int(value)
             elif isinstance(default_val, float):
                 converted = float(value)
+            elif isinstance(default_val, list):
+                try:
+                    converted = json.loads(value)
+                except json.JSONDecodeError:
+                    if key == "whitelist_bot_ids" and value.strip().isdigit():
+                        converted = [int(value.strip())]
+                    else:
+                        raise ValueError from None
+                if key == "whitelist_bot_ids":
+                    if isinstance(converted, int) and not isinstance(
+                        converted, bool
+                    ):
+                        converted = [converted]
+                    if not isinstance(converted, list) or any(
+                        isinstance(bot_id, bool)
+                        or not str(bot_id).isdigit()
+                        for bot_id in converted
+                    ):
+                        raise ValueError
+                    converted = [int(bot_id) for bot_id in converted]
+                elif not isinstance(converted, list):
+                    raise ValueError
             else:
                 converted = value
         except ValueError:
+            expected_type = (
+                "a bot ID or JSON array of bot IDs"
+                if key == "whitelist_bot_ids"
+                else type(default_val).__name__
+            )
             await ctx.send(
-                f"Invalid value for `{key}`: expected "
-                f"{type(default_val).__name__}, got `{value}`.",
+                f"Invalid value for `{key}`: expected {expected_type}, "
+                f"got `{value}`.",
                 ephemeral=bool(ctx.interaction),
             )
             return

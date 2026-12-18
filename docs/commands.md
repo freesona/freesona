@@ -195,6 +195,9 @@ Commands are organized by granular system cogs (`cogs/system/*.py`). All are own
 | `/config reset-interactive` | Open interactive dropdown to reset a config key to default | Bot Owner   |
 | `/config dump`              | Dump the current `config.json` contents                    | Bot Owner   |
 
+`whitelist_bot_ids` accepts one bot ID or a JSON array of IDs. Use `[]` to
+clear the allowlist. For example: `/config set whitelist_bot_ids 123456789012345678`.
+
 ### Logging Configuration (`cogs/system/logging.py`)
 
 | Command                      | Action                                                                                       | Permissions |
